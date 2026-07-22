@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-key="pageTitle">Charuteiro Cult | Portal de Avaliações</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Merriweather&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --gold: #c9a24d;
+            --accent: #d4af37;
+            --dark: #0c0c0c;
+            --dark-medium: #151515;
+            --light: #f1f1f1;
+            --text-muted: #aaaaaa;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Merriweather', serif;
+            background: var(--dark);
+            color: var(--light);
+            line-height: 1.75;
+        }
+
+        #languageSelector {
+            position: fixed;
+            top: 10px;
+            right: 20px;
+            background: var(--dark-medium);
+            color: #fff;
+            border: 1px solid var(--gold);
+            padding: 5px 10px;
+            border-radius: 8px;
+            z-index: 999;
+            cursor: pointer;
+        }
+
+        .hero-container {
+            position: relative;
+            width: 100%;
+            height: 70vh;
+            overflow: hidden;
+        }
+
+        .hero-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center top;
+            opacity: 0.85;
+        }
+
+        .intro {
+            text-align: center;
+            padding: 60px 20px 80px;
+            position: relative;
+            top: -60px;
+            z-index: 2;
+        }
+
+        .intro img.charuto {
+            width: 180px;
+            max-width: 50%;
+            margin-bottom: 35px;
+            filter: drop-shadow(0 12px 30px rgba(0,0,0,.7));
+            animation: floatCharuto 3s ease-in-out infinite alternate;
+        }
+
+        @keyframes floatCharuto {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-15px); }
+        }
+
+        .intro h1 {
+            font-family: 'Cinzel', serif;
+            font-size: 2.8rem;
+            color: var(--gold);
+            margin-bottom: 20px;
+        }
+
+        .intro p {
+            font-size: 1.2rem;
+            max-width: 850px;
+            margin: 0 auto;
+            opacity: .95;
+        }
+
+        .btn {
+            display: inline-block;
+            margin-top: 40px;
+            padding: 15px 40px;
+            background: linear-gradient(135deg, var(--gold), var(--accent));
+            color: #111;
+            font-family: 'Cinzel', serif;
+            font-weight: bold;
+            text-decoration: none;
+            border-radius: 12px;
+            transition: .3s;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(212,175,55,.35);
+        }
+
+        section {
+            padding: 70px 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(201,162,77,.1);
+        }
+
+        section:last-child {
+            border-bottom: none;
+        }
+
+        section h2 {
+            font-family: 'Cinzel', serif;
+            font-size: 2.2rem;
+            color: var(--gold);
+            margin-bottom: 40px;
+        }
+
+        .resumo-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .resumo-card {
+            background: var(--dark-medium);
+            padding: 25px 30px;
+            min-width: 220px;
+            border-radius: 15px;
+            border: 1px solid rgba(201,162,77,.25);
+            transition: .3s;
+        }
+
+        .resumo-card:hover {
+            border-color: var(--gold);
+            background: #1c1c1c;
+            transform: translateY(-5px);
+        }
+
+        .resumo-card .valor {
+            font-size: 2.5rem;
+            font-family: 'Cinzel', serif;
+            color: var(--accent);
+            font-weight: bold;
+        }
+
+        .resumo-card .descricao {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            margin-top: 5px;
+        }
+
+        .data-atualizacao {
+            text-align: right;
+            max-width: 900px;
+            margin: 0 auto 50px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .avaliacoes-feed {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .avaliacao-card {
+            background: var(--dark-medium);
+            border: 1px solid rgba(201,162,77,.25);
+            border-radius: 15px;
+            padding: 25px;
+            text-align: left;
+            transition: .3s;
+        }
+
+        .avaliacao-card:hover {
+            border-color: var(--gold);
+            background: #1c1c1c;
+        }
+
+        .avaliacao-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .avaliacao-nome {
+            font-family: 'Cinzel', serif;
+            font-size: 1.3rem;
+            color: var(--light);
+        }
+
+        .avaliacao-nota {
+            font-family: 'Cinzel', serif;
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: var(--accent);
+        }
+
+        .avaliacao-info {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            margin-bottom: 15px;
+        }
+
+        .avaliacao-texto {
+            font-style: italic;
+            opacity: 0.9;
+        }
+
+        .avaliacao-data {
+            margin-top: 15px;
+            font-size: 0.85rem;
+            color: #888;
+        }
+
+        .blog-feed {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .blog-post {
+            background: var(--dark-medium);
+            border: 1px solid rgba(201,162,77,.25);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: left;
+            transition: .3s;
+        }
+
+        .blog-post:hover {
+            border-color: var(--gold);
+            background: #1c1c1c;
+        }
+
+        .blog-post h4 {
+            font-family: 'Cinzel', serif;
+            color: var(--accent);
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+
+        .blog-post p {
+            opacity: 0.9;
+        }
+
+        .blog-data {
+            margin-top: 12px;
+            font-size: 0.85rem;
+            color: #888;
+        }
+
+        .botoes-acao {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 30px;
+        }
+
+        footer {
+            background: #000;
+            text-align: center;
+            padding: 28px;
+            font-size: 14px;
+            color: var(--text-muted);
+            border-top: 1px solid rgba(201,162,77,.2);
+        }
+
+        @media(max-width: 768px) {
+            .intro h1 { font-size: 2rem; }
+            .intro p { font-size: 1rem; }
+            .resumo-card { width: 90%; }
+            .avaliacao-header { flex-direction: column; align-items: flex-start; gap: 8px; }
+        }
+    </style>
+</head>
+<body>
+
+<select id="languageSelector">
+    <option value="pt">Português</option>
+    <option value="en">English</option>
+</select>
+
+<div class="hero-container">
+    <img src="capa.png" alt="Capa Charutos">
+</div>
+
+<section class="intro">
+    <img class="charuto" src="charuto.png" alt="Charuto Premium">
+    <h1 data-key="introTitle">Charuteiro Cult</h1>
+    <p data-key="introText">Classificação profissional de charutos, avaliações sofisticadas e uma experiência digna dos apreciadores mais exigentes.</p>
+    <div class="botoes-acao">
+        <a href="ficha.html" class="btn" data-key="btnReview">Fazer uma Avaliação</a>
+        <a href="blog.html" class="btn" data-key="btnBlog">Acessar o Blog</a>
+    </div>
+</section>
+
+<section>
+    <h2 data-key="overviewTitle">Visão Geral</h2>
+
+    <div class="resumo-container">
+        <div class="resumo-card">
+            <div class="valor" id="total-avaliacoes">0</div>
+            <div class="descricao" data-key="reviewsLabel">Avaliações Realizadas</div>
+        </div>
+        <div class="resumo-card">
+            <div class="valor" id="media-geral">0,0</div>
+            <div class="descricao" data-key="avgLabel">Nota Média Geral</div>
+        </div>
+        <div class="resumo-card">
+            <div class="valor" id="total-artigos">0</div>
+            <div class="descricao" data-key="contentLabel">Conteúdos Publicados</div>
+        </div>
+    </div>
+
+    <p class="data-atualizacao" data-key="updateText">
+        Dados atualizados automaticamente • Última atualização: <span id="data-atualizacao"></span>
+    </p>
+</section>
+
+<section>
+    <h2 data-key="latestReviewsTitle">Últimas Avaliações</h2>
+    <div class="avaliacoes-feed" id="lista-avaliacoes">
+        <p data-key="noReviewsMsg">Nenhuma avaliação cadastrada ainda.</p>
+    </div>
+</section>
+
+<section>
+    <h2 data-key="blogHighlightsTitle">Destaques do Blog</h2>
+    <div class="blog-feed" id="blogFeed">
+        <p data-key="noContentMsg">Nenhum conteúdo publicado ainda.</p>
+    </div>
+    <a href="blog.html" class="btn" data-key="viewAllContent">Acessar todo o conteúdo</a>
+</section>
+
+<section style="background: radial-gradient(circle at top, #1b1b1b, #0b0b0b);">
+    <h2 data-key="ctaTitle">Comece a explorar agora</h2>
+    <p data-key="ctaText" style="max-width: 800px; margin: 0 auto 30px; opacity: 0.9;">
+        Registre suas degustações, acompanhe a evolução das notas e compartilhe seu conhecimento com outros apreciadores do universo dos charutos.
+    </p>
+    <div class="botoes-acao">
+        <a href="ficha.html" class="btn" data-key="newReviewBtn">Nova Avaliação</a>
+    </div>
+</section>
+
+<footer data-key="footerText">© 2026 • Charuteiro Cult | Todos os direitos reservados</footer>
+
+<script>
+    const translations = {
+        "pt": {
+            "pageTitle": "Charuteiro Cult | Portal de Avaliações",
+            "introTitle": "Charuteiro Cult",
+            "introText": "Classificação profissional de charutos, avaliações sofisticadas e uma experiência digna dos apreciadores mais exigentes.",
+            "btnReview": "Fazer uma Avaliação",
+            "btnBlog": "Acessar o Blog",
+            "overviewTitle": "Visão Geral",
+            "reviewsLabel": "Avaliações Realizadas",
+            "avgLabel": "Nota Média Geral",
+            "contentLabel": "Conteúdos Publicados",
+            "updateText": "Dados atualizados automaticamente • Última atualização: ",
+            "latestReviewsTitle": "Últimas Avaliações",
+            "noReviewsMsg": "Nenhuma avaliação cadastrada ainda.",
+            "blogHighlightsTitle": "Destaques do Blog",
+            "noContentMsg": "Nenhum conteúdo publicado ainda.",
+            "viewAllContent": "Acessar todo o conteúdo",
+            "ctaTitle": "Comece a explorar agora",
+            "ctaText": "Registre suas degustações, acompanhe a evolução das notas e compartilhe seu conhecimento com outros apreciadores do universo dos charutos.",
+            "newReviewBtn": "Nova Avaliação",
+            "footerText": "© 2026 • Charuteiro Cult | Todos os direitos reservados",
+            "brand": "Marca",
+            "origin": "Origem",
+            "noNotes": "Sem observações registradas.",
+            "ratedOn": "Avaliado em",
+            "publishedOn": "Publicado em"
+        },
+        "en": {
+            "pageTitle": "Charuteiro Cult | Review Portal",
+            "introTitle": "Charuteiro Cult",
+            "introText": "Professional cigar rating, sophisticated reviews, and an experience worthy of the most demanding connoisseurs.",
+            "btnReview": "Write a Review",
+            "btnBlog": "Visit the Blog",
+            "overviewTitle": "Overview",
+            "reviewsLabel": "Reviews Completed",
+            "avgLabel": "Overall Average Rating",
+            "contentLabel": "Published Content",
+            "updateText": "Data updated automatically • Last update: ",
+            "latestReviewsTitle": "Latest Reviews",
+            "noReviewsMsg": "No reviews registered yet.",
+            "blogHighlightsTitle": "Blog Highlights",
+            "noContentMsg": "No content published yet.",
+            "viewAllContent": "View all content",
+            "ctaTitle": "Start exploring now",
+            "ctaText": "Record your tastings, track rating history, and share your knowledge with other cigar enthusiasts.",
+            "newReviewBtn": "New Review",
+            "footerText": "© 2026 • Charuteiro Cult | All rights reserved",
+            "brand": "Brand",
+            "origin": "Origin",
+            "noNotes": "No notes recorded.",
+            "ratedOn": "Rated on",
+            "publishedOn": "Published on"
+        }
+    };
+
+    function changeLanguage(lang) {
+        document.querySelectorAll('[data-key]').forEach(el => {
+            const key = el.getAttribute('data-key');
+            if (translations[lang]?.[key]) el.textContent = translations[lang][key];
+        });
+        carregarDados(lang);
+    }
+
+    function carregarDados(lang = 'pt') {
+        // ✅ CHAVE CORRIGIDA: igual na ficha e no painel
+        const avaliacoes = JSON.parse(localStorage.getItem("avaliacoes")) || [];
+        const artigos = JSON.parse(localStorage.getItem("blogArtigos")) || [];
+
+        const locale = lang === 'en' ? 'en-US' : 'pt-BR';
+        const separadorDecimal = lang === 'en' ? '.' : ',';
+
+        document.getElementById('total-avaliacoes').textContent = avaliacoes.length.toLocaleString(locale);
+        
+        let media = "0" + separadorDecimal + "0";
+        if (avaliacoes.length > 0) {
+            const soma = avaliacoes.reduce((acc, item) => acc + parseFloat(item.notaFinal || 0), 0);
+            media = (soma / avaliacoes.length).toFixed(1).replace(".", separadorDecimal);
+        }
+        document.getElementById('media-geral').textContent = `${media} / 10`;
+        
+        document.getElementById('total-artigos').textContent = artigos.length.toLocaleString(locale);
+
+        const agora = new Date();
+        document.getElementById('data-atualizacao').textContent = agora.toLocaleDateString(locale, {
+            day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit'
+        });
+
+        const ultimas = avaliacoes.sort((a, b) => {
+            const dataA = new Date(a.data.split('/').reverse().join('-'));
+            const dataB = new Date(b.data.split('/').reverse().join('-'));
+            return dataB - dataA;
+        }).slice(0, 3);
+
+        const containerAval = document.getElementById('lista-avaliacoes');
+        if (ultimas.length === 0) {
+            containerAval.innerHTML = `<p>${translations[lang].noReviewsMsg}</p>`;
+        } else {
+            containerAval.innerHTML = ultimas.map(item => `
+                <div class="avaliacao-card">
+                    <div class="avaliacao-header">
+                        <h3 class="avaliacao-nome">${item.nome}</h3>
+                        <span class="avaliacao-nota">${item.notaFinal}</span>
+                    </div>
+                    <div class="avaliacao-info">
+                        ${translations[lang].brand}: ${item.marca || "-"} • ${translations[lang].origin}: ${item.origem || "-"}
+                    </div>
+                    <p class="avaliacao-texto">${item.observacoes || translations[lang].noNotes}</p>
+                    <div class="avaliacao-data">${translations[lang].ratedOn}: ${item.data}</div>
+                </div>
+            `).join('');
+        }
+
+        const destaques = artigos.sort((a, b) => {
+            const dataA = new Date(a.data.split('/').reverse().join('-'));
+            const dataB = new Date(b.data.split('/').reverse().join('-'));
+            return dataB - dataA;
+        }).slice(0, 2);
+
+        const containerBlog = document.getElementById('blogFeed');
+        if (destaques.length === 0) {
+            containerBlog.innerHTML = `<p>${translations[lang].noContentMsg}</p>`;
+        } else {
+            containerBlog.innerHTML = destaques.map(art => {
+                const resumo = art.conteudo.length > 120 ? art.conteudo.substring(0, 120) + "..." : art.conteudo;
+                return `
+                    <div class="blog-post">
+                        <h4>${art.titulo}</h4>
+                        <p>${resumo}</p>
+                        <div class="blog-data">${translations[lang].publishedOn}: ${art.data}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+    }
+
+    window.addEventListener('load', () => {
+        carregarDados('pt');
+        document.getElementById('languageSelector').addEventListener('change', e => changeLanguage(e.target.value));
+        // Atualiza automaticamente quando voltar para a aba
+        window.addEventListener('focus', () => carregarDados());
+    });
+</script>
+
+</body>
+</html>

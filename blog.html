@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blog | Charutos Premium</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Merriweather&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --gold: #c9a24d;
+            --accent: #d4af37;
+            --dark: #0c0c0c;
+            --medium-dark: #151515;
+            --light: #f1f1f1;
+            --gray: #aaaaaa;
+            --heart-red: #e63946;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Merriweather', serif; background: var(--dark); color: var(--light); line-height: 1.7; }
+        a.voltar {
+            position: fixed; top: 20px; left: 20px;
+            background: var(--medium-dark); border: 1px solid var(--gold);
+            color: var(--gold); padding: 8px 16px; border-radius: 8px;
+            text-decoration: none; z-index: 999;
+        }
+        header {
+            width: 100%; height: 40vh;
+            background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('capa.png') center/cover no-repeat;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            text-align: center; padding: 20px; margin-bottom: 60px;
+        }
+        header h1 { font-family: 'Cinzel', serif; font-size: 2.8rem; color: var(--gold); margin-bottom: 15px; }
+        .container { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+        .grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 30px; margin-bottom: 60px; }
+        .artigo {
+            background: var(--medium-dark); border: 1px solid rgba(201,162,77,0.25);
+            border-radius: 16px; overflow: hidden;
+            display: flex; flex-direction: column;
+        }
+        .artigo img { width: 100%; height: 180px; object-fit: cover; background: #222; }
+        .artigo h3 { font-family: 'Cinzel', serif; color: var(--accent); padding: 20px 20px 10px; }
+        .artigo p { padding: 0 20px 20px; opacity: 0.9; flex-grow: 1; }
+        .acoes-artigo {
+            padding: 12px 20px;
+            border-top: 1px solid rgba(201,162,77,0.15);
+            display: flex; align-items: center; gap: 8px;
+        }
+        .botao-curtir {
+            background: transparent; border: none; color: var(--gray);
+            font-size: 1.2rem; cursor: pointer;
+            display: flex; align-items: center; gap: 5px;
+            transition: all 0.2s ease;
+        }
+        .botao-curtir.curtido { color: var(--heart-red); transform: scale(1.1); }
+        .contador-curtidas { font-size: 0.9rem; color: var(--gray); }
+        .comentarios {
+            background: var(--medium-dark); border: 1px solid rgba(201,162,77,0.25);
+            border-radius: 16px; padding: 30px; margin-bottom: 60px;
+        }
+        .comentarios h3 { font-family: 'Cinzel', serif; color: var(--accent); margin-bottom: 20px; }
+        input, textarea {
+            width: 100%; padding: 12px; margin: 8px 0;
+            border: 1px solid rgba(201,162,77,0.3); border-radius: 8px;
+            background: #222; color: var(--light);
+        }
+        button {
+            background: linear-gradient(135deg, var(--gold), var(--accent));
+            border: none; padding: 10px 25px; border-radius: 8px;
+            color: var(--dark); font-weight: bold; cursor: pointer;
+        }
+        .lista-comentarios { margin-top: 30px; display: flex; flex-direction: column; gap: 20px; }
+        .comentario {
+            padding: 18px; background: #222; border-left: 3px solid var(--gold);
+            border-radius: 8px;
+        }
+        .comentario img { max-width: 200px; margin-top: 10px; border-radius: 6px; }
+        footer {
+            text-align: center; padding: 30px; border-top: 1px solid rgba(201,162,77,0.2);
+            color: var(--gray);
+        }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="voltar">← Voltar</a>
+
+    <header>
+        <h1>Nosso Blog</h1>
+        <p>Artigos, dicas e experiências com charutos</p>
+    </header>
+
+    <div class="container">
+        <div class="grade" id="listaArtigos">
+            <p style="grid-column: 1 / -1; text-align: center; opacity: 0.7;">Carregando artigos...</p>
+        </div>
+
+        <div class="comentarios">
+            <h3>Deixe seu comentário</h3>
+            <input type="text" id="nome" placeholder="Seu nome" required>
+            <input type="email" id="email" placeholder="Seu e-mail">
+            <textarea id="texto" rows="4" placeholder="Escreva sua mensagem..." required></textarea>
+            <input type="file" id="imagem" accept="image/*">
+            <br><br>
+            <button onclick="enviarComentario()">Enviar Comentário</button>
+
+            <h4 style="color: var(--accent); margin: 30px 0 15px;">Comentários aprovados:</h4>
+            <div class="lista-comentarios" id="listaComentarios"></div>
+        </div>
+    </div>
+
+    <footer>
+        © 2026 • Portal Definitivo para Avaliação de Charutos | Todos os direitos reservados
+    </footer>
+
+    <script>
+        const curtidosUsuario = JSON.parse(localStorage.getItem("curtidosUsuario")) || [];
+
+        // Carrega artigos do localStorage (JSON)
+        function carregarArtigos() {
+            const artigos = JSON.parse(localStorage.getItem("blogArtigos")) || [];
+            const container = document.getElementById("listaArtigos");
+            
+            if(artigos.length === 0) {
+                container.innerHTML = `<p style='grid-column: 1 / -1; text-align: center; opacity: 0.7;'>Nenhum artigo publicado ainda. Cadastre um no Painel!</p>`;
+                return;
+            }
+
+            container.innerHTML = "";
+            artigos.forEach(a => {
+                const jaCurtiu = curtidosUsuario.includes(a.id);
+                container.innerHTML += `
+                    <div class="artigo">
+                        <img src="${a.imagem}" alt="${a.titulo}" loading="lazy">
+                        <h3>${a.titulo}</h3>
+                        <p>${a.conteudo.substring(0, 150)}...</p>
+                        <div class="acoes-artigo">
+                            <button class="botao-curtir ${jaCurtiu ? 'curtido' : ''}" onclick="alternarCurtida(${a.id})">
+                                <i class="fa${jaCurtiu ? 's' : 'r'} fa-heart"></i>
+                                <span class="contador-curtidas" id="curtidas-${a.id}">${a.curtidas || 0}</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // Alterna curtida e salva no JSON
+        function alternarCurtida(idArtigo) {
+            const artigos = JSON.parse(localStorage.getItem("blogArtigos")) || [];
+            const indice = artigos.findIndex(a => a.id === idArtigo);
+            if(indice === -1) return;
+
+            const botao = document.querySelector(`button[onclick="alternarCurtida(${idArtigo})"]`);
+            const contador = document.getElementById(`curtidas-${idArtigo}`);
+
+            if(curtidosUsuario.includes(idArtigo)) {
+                artigos[indice].curtidas = (artigos[indice].curtidas || 1) - 1;
+                const posicao = curtidosUsuario.indexOf(idArtigo);
+                curtidosUsuario.splice(posicao, 1);
+                botao.classList.remove("curtido");
+                botao.innerHTML = `<i class="far fa-heart"></i> <span class="contador-curtidas">${artigos[indice].curtidas}</span>`;
+            } else {
+                artigos[indice].curtidas = (artigos[indice].curtidas || 0) + 1;
+                curtidosUsuario.push(idArtigo);
+                botao.classList.add("curtido");
+                botao.innerHTML = `<i class="fas fa-heart"></i> <span class="contador-curtidas">${artigos[indice].curtidas}</span>`;
+            }
+
+            localStorage.setItem("blogArtigos", JSON.stringify(artigos));
+            localStorage.setItem("curtidosUsuario", JSON.stringify(curtidosUsuario));
+        }
+
+        // Envia comentário para moderação
+        function enviarComentario() {
+            const nome = document.getElementById("nome").value;
+            const texto = document.getElementById("texto").value;
+            const arquivo = document.getElementById("imagem").files[0];
+
+            if(!nome || !texto) return alert("Preencha pelo menos nome e mensagem!");
+
+            if(arquivo) {
+                const leitor = new FileReader();
+                leitor.onload = function(e) {
+                    salvarComentario(nome, texto, e.target.result);
+                };
+                leitor.readAsDataURL(arquivo);
+            } else {
+                salvarComentario(nome, texto);
+            }
+
+            document.getElementById("nome").value = "";
+            document.getElementById("email").value = "";
+            document.getElementById("texto").value = "";
+            document.getElementById("imagem").value = "";
+            alert("✅ Comentário enviado! Aguarde aprovação no Painel.");
+        }
+
+        function salvarComentario(nome, texto, imagem = null) {
+            const comentarios = JSON.parse(localStorage.getItem("blogComentarios")) || [];
+            comentarios.unshift({
+                id: Date.now(),
+                nome: nome,
+                email: document.getElementById("email").value,
+                texto: texto,
+                imagem: imagem,
+                data: new Date().toLocaleString('pt-BR'),
+                aprovado: false
+            });
+            localStorage.setItem("blogComentarios", JSON.stringify(comentarios));
+        }
+
+        // Carrega só comentários aprovados
+        function carregarComentarios() {
+            const todos = JSON.parse(localStorage.getItem("blogComentarios")) || [];
+            const aprovados = todos.filter(c => c.aprovado);
+            const container = document.getElementById("listaComentarios");
+            
+            if(aprovados.length === 0) {
+                container.innerHTML = "<p style='opacity: 0.7;'>Nenhum comentário aprovado ainda.</p>";
+                return;
+            }
+
+            container.innerHTML = "";
+            aprovados.forEach(c => {
+                container.innerHTML += `
+                    <div class="comentario">
+                        <strong>${c.nome}</strong> <small style="color:var(--gray);">(${c.data})</small>
+                        <p style="margin-top:8px;">${c.texto}</p>
+                        ${c.imagem ? `<img src="${c.imagem}" alt="Imagem do comentário">` : ""}
+                    </div>
+                `;
+            });
+        }
+
+        window.addEventListener("load", () => {
+            carregarArtigos();
+            carregarComentarios();
+        });
+    </script>
+</body>
+</html>

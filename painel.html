@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel de Controle | Avaliações de Charutos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        tabaco: '#5D4037',
+                        tabacoClaro: '#8D6E63',
+                        tabacoEscuro: '#3E2723',
+                        dourado: '#B7950B',
+                        creme: '#F5F1E9',
+                        sucesso: '#22C55E',
+                        alerta: '#F59E0B',
+                        perigo: '#EF4444',
+                    },
+                    fontFamily: {
+                        serif: ['Georgia', 'Times New Roman', 'serif'],
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .scrollbar-thin::-webkit-scrollbar {
+                width: 6px;
+            }
+            .scrollbar-thin::-webkit-scrollbar-thumb {
+                background-color: #8D6E63;
+                border-radius: 3px;
+            }
+            .text-shadow {
+                text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            }
+            .conteudo-secao {
+                display: none;
+            }
+            .conteudo-secao.ativo {
+                display: block;
+            }
+            .menu-item.ativo {
+                background-color: '#5D4037';
+            }
+        }
+    </style>
+</head>
+<body class="bg-creme text-gray-800 font-sans">
+    <div class="flex h-screen overflow-hidden">
+        <!-- Barra Lateral -->
+        <aside id="sidebar" class="w-64 bg-tabacoEscuro text-white shadow-xl flex flex-col transition-all duration-300">
+            <div class="p-5 border-b border-tabaco/30">
+                <h2 class="text-xl font-serif font-bold text-dourado flex items-center gap-2">
+                    <i class="fa fa-fire"></i> Charutos Premium
+                </h2>
+                <p class="text-xs text-tabacoClaro mt-1">Painel de Gestão</p>
+            </div>
+            <nav class="flex-1 p-4 space-y-2 overflow-y-auto scrollbar-thin">
+                <a href="#dashboard" class="menu-item flex items-center gap-3 px-4 py-3 rounded-md hover:bg-tabaco/50 transition-colors ativo" onclick="abrirSecao('dashboard', this)">
+                    <i class="fa fa-tachometer"></i> Visão Geral
+                </a>
+                <a href="#avaliacoes" class="menu-item flex items-center gap-3 px-4 py-3 rounded-md hover:bg-tabaco/50 transition-colors" onclick="abrirSecao('avaliacoes', this)">
+                    <i class="fa fa-star"></i> Avaliações Recebidas
+                </a>
+                <a href="#graficos" class="menu-item flex items-center gap-3 px-4 py-3 rounded-md hover:bg-tabaco/50 transition-colors" onclick="abrirSecao('graficos', this)">
+                    <i class="fa fa-bar-chart"></i> Estatísticas e Gráficos
+                </a>
+                <a href="#integracao" class="menu-item flex items-center gap-3 px-4 py-3 rounded-md hover:bg-tabaco/50 transition-colors" onclick="abrirSecao('integracao', this)">
+                    <i class="fa fa-random"></i> Integrações
+                </a>
+                <a href="#conteudo" class="menu-item flex items-center gap-3 px-4 py-3 rounded-md hover:bg-tabaco/50 transition-colors" onclick="abrirSecao('conteudo', this)">
+                    <i class="fa fa-globe"></i> Site e Blog
+                </a>
+                <a href="#configuracoes" class="menu-item flex items-center gap-3 px-4 py-3 rounded-md hover:bg-tabaco/50 transition-colors" onclick="abrirSecao('configuracoes', this)">
+                    <i class="fa fa-cog"></i> Configurações
+                </a>
+            </nav>
+            <div class="p-4 border-t border-tabaco/30 text-xs text-tabacoClaro">
+                Sistema v1.0 | © 2026 Charutos Premium
+            </div>
+        </aside>
+
+        <!-- Conteúdo Principal -->
+        <main class="flex-1 flex flex-col overflow-hidden">
+            <!-- Cabeçalho Superior -->
+            <header class="bg-white shadow-sm border-b border-gray-200 p-4 flex justify-between items-center">
+                <div>
+                    <h1 id="titulo-principal" class="text-xl font-serif font-semibold text-tabacoEscuro">Visão Geral das Avaliações</h1>
+                    <p class="text-sm text-gray-500">Dados atualizados em: <span id="data-atual"></span></p>
+                </div>
+                <div class="flex items-center gap-4">
+                    <span class="text-sm text-gray-600">Última sincronização: <span id="info-sincro" class="text-green-600 font-medium">agora mesmo</span></span>
+                    <button id="btn-sincronizar" class="bg-tabaco hover:bg-tabacoEscuro text-white px-4 py-2 rounded-md text-sm transition-colors flex items-center gap-2 cursor-pointer">
+                        <i class="fa fa-refresh"></i> Recarregar Dados
+                    </button>
+                </div>
+            </header>
+
+            <!-- Área de Conteúdo Rolável -->
+            <div class="flex-1 overflow-y-auto p-6 space-y-6">
+
+                <!-- Seção: Visão Geral -->
+                <div id="dashboard" class="conteudo-secao ativo">
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+                        <div class="bg-white rounded-lg shadow p-5 border-l-4 border-dourado">
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <p class="text-sm text-gray-500">Total de Avaliações</p>
+                                    <h3 class="text-3xl font-bold text-tabacoEscuro" id="total-avaliacoes">0</h3>
+                                </div>
+                                <i class="fa fa-star fa-2x text-dourado opacity-70"></i>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-lg shadow p-5 border-l-4 border-tabaco">
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <p class="text-sm text-gray-500">Média Geral</p>
+                                    <h3 class="text-3xl font-bold text-tabacoEscuro" id="media-geral">0,0/10</h3>
+                                </div>
+                                <i class="fa fa-line-chart fa-2x text-tabaco opacity-70"></i>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-lg shadow p-5 border-l-4 border-green-600">
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <p class="text-sm text-gray-500">Artigos no Blog</p>
+                                    <h3 class="text-3xl font-bold text-tabacoEscuro" id="qtd-artigos">0</h3>
+                                </div>
+                                <i class="fa fa-pencil fa-2x text-green-600 opacity-70"></i>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-lg shadow p-5 border-l-4 border-blue-600">
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <p class="text-sm text-gray-500">Comentários Pendentes</p>
+                                    <h3 class="text-3xl font-bold text-tabacoEscuro" id="qtd-pendentes">0</h3>
+                                </div>
+                                <i class="fa fa-comments fa-2x text-blue-600 opacity-70"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-6">
+                        <div class="lg:col-span-2 bg-white rounded-lg shadow p-6">
+                            <h3 class="text-lg font-serif font-semibold text-tabacoEscuro mb-4">Evolução das Notas</h3>
+                            <div class="h-72">
+                                <canvas id="graficoEvolucao"></canvas>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-lg shadow p-6">
+                            <h3 class="text-lg font-serif font-semibold text-tabacoEscuro mb-4">Distribuição das Notas</h3>
+                            <div class="h-72">
+                                <canvas id="graficoDistribuicao"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Seção: Avaliações Recebidas -->
+                <div id="avaliacoes" class="conteudo-secao">
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-lg font-serif font-semibold text-tabacoEscuro">Lista Completa de Avaliações</h3>
+                            <div class="flex gap-2">
+                                <input type="text" id="pesquisa" placeholder="Pesquisar charuto..." class="border border-gray-300 rounded px-3 py-1 text-sm" onkeyup="filtrarAvaliacoes()">
+                                <button class="bg-tabaco hover:bg-tabacoEscuro text-white px-3 py-1 rounded text-sm cursor-pointer" onclick="filtrarAvaliacoes()">Filtrar</button>
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-gray-200">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Charuto</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Marca</th>
+                                        <th class="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Nota</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Origem</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Data</th>
+                                        <th class="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-white divide-y divide-gray-200" id="lista-avaliacoes">
+                                    <tr><td colspan="7" class="px-4 py-4 text-center text-gray-500">Carregando dados...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Seção: Gráficos e Estatísticas -->
+                <div id="graficos" class="conteudo-secao">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="bg-white rounded-lg shadow p-6">
+                            <h3 class="text-lg font-serif font-semibold text-tabacoEscuro mb-4">Notas por Origem</h3>
+                            <div class="h-80">
+                                <canvas id="graficoOrigem"></canvas>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-lg shadow p-6">
+                            <h3 class="text-lg font-serif font-semibold text-tabacoEscuro mb-4">Notas por Fortaleza</h3>
+                            <div class="h-80">
+                                <canvas id="graficoFortaleza"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Seção: Integrações -->
+                <div id="integracao" class="conteudo-secao">
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <h3 class="text-lg font-serif font-semibold text-tabacoEscuro mb-6">Conexão com Sistemas</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div class="border border-gray-200 rounded-lg p-5 hover:shadow-md transition-shadow">
+                                <h4 class="font-medium text-tabacoEscuro flex items-center gap-2 text-lg"><i class="fa fa-file-text"></i> Ficha de Avaliação</h4>
+                                <p class="text-sm text-gray-600 mt-2">Recebe os dados diretamente da ficha, salvando tudo localmente.</p>
+                                <div class="mt-4 flex justify-between items-center">
+                                    <span class="text-xs bg-green-100 text-green-700 px-3 py-1 rounded-full">Conectado</span>
+                                    <button class="text-sm bg-tabaco hover:bg-tabacoEscuro text-white px-3 py-1 rounded cursor-pointer" onclick="abrirFicha()">Abrir Ficha</button>
+                                </div>
+                            </div>
+                            <div class="border border-gray-200 rounded-lg p-5 hover:shadow-md transition-shadow">
+                                <h4 class="font-medium text-tabacoEscuro flex items-center gap-2 text-lg"><i class="fa fa-database"></i> Armazenamento Local</h4>
+                                <p class="text-sm text-gray-600 mt-2">Todos os dados ficam salvos como JSON no navegador.</p>
+                                <div class="mt-4 flex justify-between items-center">
+                                    <span class="text-xs bg-green-100 text-green-700 px-3 py-1 rounded-full">Ativo</span>
+                                    <button class="text-sm bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded cursor-pointer" onclick="limparTodosDados()">Limpar Tudo</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Seção: Site e Blog -->
+                <div id="conteudo" class="conteudo-secao">
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <h3 class="text-lg font-serif font-semibold text-tabacoEscuro mb-5">Gerenciar Conteúdo Publicado</h3>
+                        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+                            <div class="lg:col-span-2 border border-gray-200 rounded p-5">
+                                <h4 class="font-medium text-tabacoEscuro mb-4 text-lg"><i class="fa fa-edit mr-2"></i> Criar / Editar Artigo</h4>
+                                <form id="formArtigo" class="space-y-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Título do Artigo</label>
+                                        <input type="text" id="tituloArtigo" class="w-full border border-gray-300 rounded px-3 py-2" placeholder="Ex: Como escolher seu primeiro charuto" required>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Imagem de Capa</label>
+                                        <input type="file" id="imagemArtigo" accept="image/*" class="w-full text-sm">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Conteúdo do Artigo</label>
+                                        <textarea id="conteudoArtigo" rows="5" class="w-full border border-gray-300 rounded px-3 py-2" placeholder="Escreva o texto completo aqui..." required></textarea>
+                                    </div>
+                                    <button type="submit" class="bg-sucesso hover:bg-green-600 text-white px-4 py-2 rounded cursor-pointer">
+                                        <i class="fa fa-save mr-1"></i> Salvar e Publicar
+                                    </button>
+                                </form>
+                            </div>
+                            <div class="border border-gray-200 rounded p-5">
+                                <h4 class="font-medium text-tabacoEscuro mb-4 text-lg"><i class="fa fa-list mr-2"></i> Artigos Publicados</h4>
+                                <div id="listaArtigos" class="space-y-3 max-h-80 overflow-y-auto pr-2">
+                                    <p class="text-gray-500 text-sm">Nenhum artigo cadastrado ainda.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="border border-gray-200 rounded p-5">
+                            <h4 class="font-medium text-tabacoEscuro mb-4 text-lg"><i class="fa fa-comments mr-2"></i> Moderar Comentários e Fotos</h4>
+                            <div id="listaComentarios" class="space-y-4">
+                                <p class="text-gray-500 text-sm">Nenhum comentário recebido ainda.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Seção: Configurações -->
+                <div id="configuracoes" class="conteudo-secao">
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <h3 class="text-lg font-serif font-semibold text-tabacoEscuro mb-5">Configurações do Sistema</h3>
+                        <form class="space-y-5 max-w-2xl">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Nota mínima para publicação automática</label>
+                                <input type="number" min="0" max="10" step="0.1" value="7.0" class="w-full border border-gray-300 rounded px-3 py-2">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Intervalo de sincronização (minutos)</label>
+                                <input type="number" min="5" max="1440" value="30" class="w-full border border-gray-300 rounded px-3 py-2">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">URL do Site Principal</label>
+                                <input type="url" value="index.html" class="w-full border border-gray-300 rounded px-3 py-2">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">URL do Blog</label>
+                                <input type="url" value="blog.html" class="w-full border border-gray-300 rounded px-3 py-2">
+                            </div>
+                            <button type="button" class="bg-dourado hover:bg-amber-600 text-white px-5 py-2 rounded cursor-pointer" onclick="salvarConfiguracoes()">Salvar Alterações</button>
+                        </form>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal de Detalhes -->
+    <div id="modalDetalhes" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-lg p-6 max-w-2xl w-full max-h-[90vh] overflow-y-auto m-4">
+            <h3 class="text-xl font-serif font-semibold text-tabacoEscuro mb-4">Detalhes da Avaliação</h3>
+            <pre id="conteudoDetalhes" class="bg-gray-50 p-4 rounded text-sm whitespace-pre-wrap"></pre>
+            <button onclick="fecharModal()" class="mt-4 w-full bg-tabaco hover:bg-tabacoEscuro text-white py-2 rounded">Fechar</button>
+        </div>
+    </div>
+
+    <script>
+        let todasAvaliacoes = [];
+        let todosArtigos = [];
+        let todosComentarios = [];
+
+        function atualizarDataAtual() {
+            const agora = new Date();
+            document.getElementById('data-atual').textContent = agora.toLocaleDateString('pt-BR', {
+                day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit'
+            });
+        }
+        atualizarDataAtual();
+
+        function abrirSecao(idSecao, elementoMenu) {
+            document.querySelectorAll('.conteudo-secao').forEach(s => s.classList.remove('ativo'));
+            document.getElementById(idSecao).classList.add('ativo');
+            document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('ativo'));
+            elementoMenu.classList.add('ativo');
+
+            const titulos = {
+                'dashboard': 'Visão Geral das Avaliações',
+                'avaliacoes': 'Avaliações Recebidas',
+                'graficos': 'Estatísticas e Gráficos',
+                'integracao': 'Integração com Outros Sistemas',
+                'conteudo': 'Gerenciamento de Conteúdo do Site e Blog',
+                'configuracoes': 'Configurações do Sistema'
+            };
+            document.getElementById('titulo-principal').textContent = titulos[idSecao];
+
+            if(idSecao === 'conteudo') carregarDadosBlog();
+            if(['dashboard', 'avaliacoes', 'graficos'].includes(idSecao)) carregarDados();
+        }
+
+        document.getElementById('btn-sincronizar').addEventListener('click', async function() {
+            this.innerHTML = '<i class="fa fa-refresh fa-spin"></i> Recarregando...';
+            await carregarDados();
+            await carregarDadosBlog();
+            this.innerHTML = '<i class="fa fa-refresh"></i> Recarregar Dados';
+            document.getElementById('info-sincro').innerHTML = '<span class="text-green-600 font-medium">agora mesmo</span>';
+            atualizarDataAtual();
+            alert('✅ Dados recarregados com sucesso!');
+        });
+
+        // 📊 CARREGA TUDO DO localStorage
+        function carregarDados() {
+            todasAvaliacoes = JSON.parse(localStorage.getItem('avaliacoes')) || [];
+            const total = todasAvaliacoes.length;
+            document.getElementById("total-avaliacoes").textContent = total;
+
+            let mediaGeral = "0,0";
+            if (total > 0) {
+                const soma = todasAvaliacoes.reduce((acc, curr) => acc + parseFloat(curr.notaFinal || 0), 0);
+                mediaGeral = (soma / total).toFixed(1).replace(".", ",");
+            }
+            document.getElementById("media-geral").textContent = `${mediaGeral}/10`;
+
+            atualizarTabela(todasAvaliacoes);
+            atualizarGraficos(todasAvaliacoes);
+        }
+
+        function atualizarTabela(lista) {
+            const corpo = document.getElementById("lista-avaliacoes");
+            if (lista.length === 0) {
+                corpo.innerHTML = `<tr><td colspan="7" class="px-4 py-4 text-center text-gray-500">Nenhuma avaliação cadastrada ainda.</td></tr>`;
+                return;
+            }
+            corpo.innerHTML = "";
+            lista.forEach((item, index) => {
+                const corNota = parseFloat(item.notaFinal) >= 9 ? "text-green-700" : parseFloat(item.notaFinal) >= 7 ? "text-yellow-700" : "text-red-700";
+                const idLinha = `#${(lista.length - index).toString().padStart(3, '0')}`;
+                corpo.innerHTML += `
+                    <tr>
+                        <td class="px-4 py-3 text-sm">${idLinha}</td>
+                        <td class="px-4 py-3 text-sm">${item.nome}</td>
+                        <td class="px-4 py-3 text-sm">${item.marca}</td>
+                        <td class="px-4 py-3 text-sm text-center font-semibold ${corNota}">${item.notaFinal}</td>
+                        <td class="px-4 py-3 text-sm">${item.origem}</td>
+                        <td class="px-4 py-3 text-sm text-gray-500">${item.data}</td>
+                        <td class="px-4 py-3 text-sm text-center">
+                            <button class="text-blue-600 hover:text-blue-800 mr-2 cursor-pointer" onclick="verDetalhes(${JSON.stringify(item).replace(/"/g, '&quot;')})"><i class="fa fa-eye"></i></button>
+                            <button class="text-red-600 hover:text-red-800 cursor-pointer" onclick="excluirAvaliacao(${item.id})"><i class="fa fa-trash"></i></button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function filtrarAvaliacoes() {
+            const termo = document.getElementById("pesquisa").value.toLowerCase().trim();
+            const filtradas = todasAvaliacoes.filter(item => 
+                item.nome.toLowerCase().includes(termo) || 
+                item.marca.toLowerCase().includes(termo) ||
+                item.origem.toLowerCase().includes(termo)
+            );
+            atualizarTabela(filtradas);
+        }
+
+        function verDetalhes(dados) {
+            const texto = `
+📋 AVALIAÇÃO COMPLETA
+────────────────────────────────────
+👤 Avaliador: ${dados.avaliador}
+📝 Charuto: ${dados.nome}
+🏷️ Marca: ${dados.marca}
+🌍 Origem: ${dados.origem}
+🧱 Estrutura:
+• Capa: ${dados.capa}
+• Capote: ${dados.capote}
+• Enchimento: ${dados.enchimento}
+⏱️ Tempo: ${dados.tempo} min
+💸 Valor: ${dados.valor}
+⭐ Notas por terço:
+• 1º: ${dados.nota1}/10
+• 2º: ${dados.nota2}/10
+• 3º: ${dados.nota3}/10
+🏆 NOTA FINAL: ${dados.notaFinal}/10
+⚙️ Técnica:
+• Purging: ${dados.purging}
+• Retrohale: ${dados.retrohale}
+• Corte: ${dados.corte}
+• Harmonização: ${dados.harmonizacao}
+📐 Características:
+• Formato: ${dados.formato}
+• Cor da Capa: ${dados.corCapa}
+• Fortaleza: ${dados.fortaleza}
+• Queima: ${dados.queima}
+• Cinza: ${dados.cinza}
+• Fluxo de Fumaça: ${dados.fluxo}
+👃 Aromas e Sabores:
+${dados.aromas?.join(", ") || "Nenhum selecionado"}
+📅 Data: ${dados.data}
+            `;
+            document.getElementById("conteudoDetalhes").textContent = texto;
+            document.getElementById("modalDetalhes").classList.remove("hidden");
+        }
+
+        function fecharModal() {
+            document.getElementById("modalDetalhes").classList.add("hidden");
+        }
+
+        function excluirAvaliacao(id) {
+            if(!confirm("Tem certeza que deseja excluir esta avaliação?")) return;
+            let avs = JSON.parse(localStorage.getItem('avaliacoes')) || [];
+            avs = avs.filter(a => a.id !== id);
+            localStorage.setItem('avaliacoes', JSON.stringify(avs));
+            alert("✅ Avaliação excluída!");
+            carregarDados();
+        }
+
+        function abrirFicha() {
+            if(confirm("Abrir a Ficha de Avaliação?")) window.open("ficha.html", "_blank");
+        }
+
+        function limparTodosDados() {
+            if(!confirm("⚠️ Isso apaga TODOS os dados! Tem certeza?")) return;
+            localStorage.removeItem('avaliacoes');
+            localStorage.removeItem('blogArtigos');
+            localStorage.removeItem('blogComentarios');
+            alert("✅ Todos os dados foram removidos!");
+            carregarDados();
+            carregarDadosBlog();
+        }
+
+        // 📈 GRÁFICOS
+        let graficoEvolucao, graficoDistribuicao, graficoOrigem, graficoFortaleza;
+        function atualizarGraficos(avaliacoes) {
+            [graficoEvolucao, graficoDistribuicao, graficoOrigem, graficoFortaleza].forEach(g => g?.destroy());
+
+            const meses = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul'];
+            const mediasMes = Array(7).fill(0), contMes = Array(7).fill(0);
+            avaliacoes.forEach(item => {
+                try {
+                    const mes = new Date(item.data.split('/').reverse().join('-')).getMonth();
+                    if(mes >= 0 && mes <7) { mediasMes[mes] += parseFloat(item.notaFinal); contMes[mes]++; }
+                } catch {}
+            });
+            const dadosEvolucao = mediasMes.map((v,i) => contMes[i] ? (v/contMes[i]).toFixed(1) : 0);
+
+            graficoEvolucao = new Chart(document.getElementById('graficoEvolucao'), {
+                type: 'line', data: { labels: meses, datasets: [{ label: 'Média das Notas', data: dadosEvolucao, borderColor: '#5D4037', backgroundColor: 'rgba(93,64,55,0.1)', borderWidth:3, tension:0.4, fill:true }] },
+                options: { responsive:true, maintainAspectRatio:false, scales:{y:{min:0,max:10}} }
+            });
+
+            const faixas = { "9 a 10":0, "8 a 8,9":0, "7 a 7,9":0, "Abaixo de 7":0 };
+            avaliacoes.forEach(i=>{ const n=parseFloat(i.notaFinal); if(n>=9)faixas["9 a 10"]++; else if(n>=8)faixas["8 a 8,9"]++; else if(n>=7)faixas["7 a 7,9"]++; else faixas["Abaixo de 7"]++; });
+            graficoDistribuicao = new Chart(document.getElementById('graficoDistribuicao'), {
+                type: 'doughnut', data: { labels:Object.keys(faixas), datasets:[{data:Object.values(faixas), backgroundColor:['#B7950B','#5D4037','#8D6E63','#A1887F'], borderWidth:0}] },
+                options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'bottom'}}}
+            });
+
+            const dadosOrigem = {};
+            avaliacoes.forEach(i=>{ const o=i.origem||"Não informado"; if(!dadosOrigem[o])dadosOrigem[o]={soma:0,qtd:0}; dadosOrigem[o].soma+=parseFloat(i.notaFinal||0); dadosOrigem[o].qtd++; });
+            const lblOrigem=Object.keys(dadosOrigem), medOrigem=lblOrigem.map(o=>dadosOrigem[o].qtd?(dadosOrigem[o].soma/dadosOrigem[o].qtd).toFixed(1):0);
+            graficoOrigem = new Chart(document.getElementById('graficoOrigem'), {
+                type:'bar', data:{labels:lblOrigem, datasets:[{label:'Média de Notas', data:medOrigem, backgroundColor:'#5D4037'}]},
+                options:{responsive:true, maintainAspectRatio:false, scales:{y:{min:0,max:10}}}
+            });
+
+            const dadosFort = { "Suave":{soma:0,qtd:0}, "Média":{soma:0,qtd:0}, "Forte":{soma:0,qtd:0}, "Muito Forte":{soma:0,qtd:0}, "Não informado":{soma:0,qtd:0} };
+            avaliacoes.forEach(i=>{ const f=i.fortaleza||"Não informado"; if(dadosFort[f]){dadosFort[f].soma+=parseFloat(i.notaFinal||0); dadosFort[f].qtd++;} });
+            const lblFort=Object.keys(dadosFort), medFort=lblFort.map(f=>dadosFort[f].qtd?(dadosFort[f].soma/dadosFort[f].qtd).toFixed(1):0);
+            graficoFortaleza = new Chart(document.getElementById('graficoFortaleza'), {
+                type:'bar', data:{labels:lblFort, datasets:[{label:'Média de Notas', data:medFort, backgroundColor:['#8D6E63','#B7950B','#5D4037','#3E2723','#cccccc']}]},
+                options:{responsive:true, maintainAspectRatio:false, scales:{y:{min:0,max:10}}}
+            });
+        }
+
+        // 📝 BLOG 100% COMPATÍVEL
+        function salvarArtigo(titulo, imagem, conteudo) {
+            const artigos = JSON.parse(localStorage.getItem("blogArtigos")) || [];
+            artigos.unshift({ id: Date.now(), titulo, imagem, conteudo, curtidas:0, data: new Date().toLocaleDateString('pt-BR') });
+            localStorage.setItem("blogArtigos", JSON.stringify(artigos));
+            carregarDadosBlog();
+            alert("✅ Artigo publicado! Já aparece no Blog.");
+        }
+
+        function excluirArtigo(id) {
+            if(confirm("Excluir este artigo?")) {
+                const a = JSON.parse(localStorage.getItem("blogArtigos")) || [];
+                localStorage.setItem("blogArtigos", JSON.stringify(a.filter(x=>x.id!=id)));
+                carregarDadosBlog();
+            }
+        }
+
+        function aprovarComentario(id) {
+            const c = JSON.parse(localStorage.getItem("blogComentarios")) || [];
+            localStorage.setItem("blogComentarios", JSON.stringify(c.map(x=>x.id==id?{...x,aprovado:true}:x)));
+            carregarDadosBlog();
+            alert("✅ Comentário aprovado!");
+        }
+
+        function removerComentario(id) {
+            if(confirm("Remover este comentário?")) {
+                const c = JSON.parse(localStorage.getItem("blogComentarios")) || [];
+                localStorage.setItem("blogComentarios", JSON.stringify(c.filter(x=>x.id!=id)));
+                carregarDadosBlog();
+            }
+        }
+
+        function carregarDadosBlog() {
+            const artigos = JSON.parse(localStorage.getItem("blogArtigos")) || [];
+            const comentarios = JSON.parse(localStorage.getItem("blogComentarios")) || [];
+            const pendentes = comentarios.filter(c=>!c.aprovado);
+
+            document.getElementById("qtd-artigos").textContent = artigos.length;
+            document.getElementById("qtd-pendentes").textContent = pendentes.length;
+
+            const listaArt = document.getElementById("listaArtigos");
+            listaArt.innerHTML = artigos.length ? "" : "<p class='text-gray-500 text-sm'>Nenhum artigo cadastrado.</p>";
+            artigos.forEach(a=>listaArt.innerHTML += `
+                <div class="p-3 bg-gray-50 rounded border border-gray-200">
+                    <h5 class="font-medium text-tabacoEscuro">${a.titulo}</h5>
+                    <p class="text-xs text-gray-500">Publicado em: ${a.data} • ${a.curtidas||0} curtidas</p>
+                    <button onclick="excluirArtigo(${a.id})" class="text-xs text-perigo hover:underline mt-1">Excluir</button>
+                </div>
+            `);
+
+            const listaCom = document.getElementById("listaComentarios");
+            listaCom.innerHTML = comentarios.length ? "" : "<p class='text-gray-500 text-sm'>Nenhum comentário recebido.</p>";
+            comentarios.forEach(c=>listaCom.innerHTML += `
+                <div class="p-4 bg-gray-50 rounded border border-gray-200">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="font-medium">${c.nome}</span>
+                        <span class="text-xs ${c.aprovado?'text-green-600':'text-orange-500'}">${c.aprovado?'Aprovado':'Pendente'}</span>
+                    </div>
+                    <p class="text-gray-700 mb-2">${c.texto}</p>
+                    ${c.imagem?`<img src="${c.imagem}" class="max-w-[150px] rounded border mb-3" alt="Foto">`:""}
+                    <div class="flex gap-3">
+                        ${!c.aprovado?`<button onclick="aprovarComentario(${c.id})" class="text-sm bg-sucesso text-white px-3 py-1 rounded">Aprovar</button>`:""}
+                        <button onclick="removerComentario(${c.id})" class="text-sm bg-perigo text-white px-3 py-1 rounded">Remover</button>
+                    </div>
+                </div>
+            `);
+        }
+
+        document.getElementById("formArtigo").addEventListener("submit", e=>{
+            e.preventDefault();
+            const t = document.getElementById("tituloArtigo").value;
+            const c = document.getElementById("conteudoArtigo").value;
+            const arq = document.getElementById("imagemArtigo").files[0];
+            if(arq) {
+                const leitor = new FileReader();
+                leitor.onload = e=>{ salvarArtigo(t, e.target.result, c); };
+                leitor.readAsDataURL(arq);
+            } else salvarArtigo(t, null, c);
+            e.target.reset();
+        });
+
+        function salvarConfiguracoes() { alert('⚙️ ✅ Configurações salvas!'); }
+
+        window.addEventListener('load', ()=>{ carregarDados(); carregarDadosBlog(); });
+    </script>
+</body>
+</html>

@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ficha de Avaliação | Charuteiro Cult</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        tabaco: '#5D4037',
+                        tabacoClaro: '#8D6E63',
+                        tabacoEscuro: '#3E2723',
+                        sedaClara: '#F3E9D8',
+                        sedaMedia: '#E8D5B7',
+                        sedaEscura: '#D9B98F',
+                        dourado: '#B7950B',
+                        sucesso: '#22C55E',
+                        alerta: '#F59E0B',
+                        perigo: '#EF4444',
+                    },
+                    fontFamily: {
+                        serif: ['Georgia', 'Times New Roman', 'serif'],
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            body {
+                background: url('fundo-pergaminho.png') center top repeat;
+                background-size: auto;
+                background-attachment: fixed;
+            }
+            .scrollbar-thin::-webkit-scrollbar {
+                width: 6px;
+            }
+            .scrollbar-thin::-webkit-scrollbar-thumb {
+                background-color: #8D6E63;
+                border-radius: 3px;
+            }
+            .bilingue {
+                display: flex;
+                flex-direction: column;
+                gap: 1px;
+            }
+            .pt {
+                font-weight: 500;
+                color: #2c241a;
+            }
+            .en {
+                font-size: 0.78rem;
+                color: #635442;
+            }
+            .campo-outros {
+                max-height: 0;
+                overflow: hidden;
+                transition: all 0.3s ease;
+                opacity: 0;
+            }
+            .campo-outros.aberto {
+                max-height: 180px;
+                opacity: 1;
+                margin-top: 8px;
+            }
+            .bg-card {
+                background-color: rgba(243, 233, 216, 0.92);
+                border: 1px solid rgba(185, 150, 100, 0.25);
+            }
+            .check-group label {
+                display: inline-flex;
+                align-items: center;
+                gap: 4px;
+                margin-right: 12px;
+                margin-bottom: 6px;
+                cursor: pointer;
+                font-size: 0.88rem;
+                color: #3a3024;
+            }
+            input, select, textarea {
+                background-color: rgba(255, 253, 250, 0.9);
+                border: 1px solid #c9b291;
+            }
+            input:focus, select:focus, textarea:focus {
+                outline: none;
+                border-color: #b7950b;
+                box-shadow: 0 0 0 2px rgba(183, 149, 11, 0.2);
+            }
+        }
+    </style>
+</head>
+<body class="text-gray-800 font-sans">
+    <div class="max-w-3xl mx-auto p-5">
+
+        <header class="bg-card rounded-lg shadow p-4 mb-5 border-l-4 border-dourado text-center">
+            <h1 class="text-2xl font-serif font-bold text-tabacoEscuro">
+                <div class="bilingue">
+                    <span class="pt">📝 FICHA DE AVALIAÇÃO</span>
+                    <span class="en">CIGAR REVIEW SHEET</span>
+                </div>
+            </h1>
+            <p class="text-sm text-tabaco mt-1">Charuteiro Cult</p>
+        </header>
+
+        <form id="formAvaliacao" class="space-y-5">
+
+            <section class="bg-card rounded-lg shadow p-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block mb-1 text-sm">
+                            <div class="bilingue">
+                                <span class="pt">Avaliador / Reviewer</span>
+                            </div>
+                        </label>
+                        <input type="text" name="avaliador" class="w-full rounded px-3 py-1.5 text-sm" required>
+                    </div>
+                    <div>
+                        <label class="block mb-1 text-sm">
+                            <div class="bilingue">
+                                <span class="pt">Data / Date</span>
+                            </div>
+                        </label>
+                        <input type="date" name="data" class="w-full rounded px-3 py-1.5 text-sm" required>
+                    </div>
+                    <div>
+                        <label class="block mb-1 text-sm">
+                            <div class="bilingue">
+                                <span class="pt">Nome do Charuto / Cigar Name</span>
+                            </div>
+                        </label>
+                        <input type="text" name="nome" class="w-full rounded px-3 py-1.5 text-sm" required>
+                    </div>
+                    <div>
+                        <label class="block mb-1 text-sm">
+                            <div class="bilingue">
+                                <span class="pt">Marca / Brand</span>
+                            </div>
+                        </label>
+                        <input type="text" name="marca" class="w-full rounded px-3 py-1.5 text-sm" required>
+                    </div>
+                    <div>
+                        <label class="block mb-1 text-sm">
+                            <div class="bilingue">
+                                <span class="pt">Origem / Origin</span>
+                            </div>
+                        </label>
+                        <input type="text" name="origem" class="w-full rounded px-3 py-1.5 text-sm" required>
+                    </div>
+                    <div>
+                        <label class="block mb-1 text-sm">
+                            <div class="bilingue">
+                                <span class="pt">Valor / Price (R$)</span>
+                            </div>
+                        </label>
+                        <input type="text" name="valor" class="w-full rounded px-3 py-1.5 text-sm" placeholder="Ex: R$ 45,00">
+                    </div>
+                    <div>
+                        <label class="block mb-1 text-sm">
+                            <div class="bilingue">
+                                <span class="pt">Capa / Wrapper</span>
+                            </div>
+                        </label>
+                        <input type="text" name="capa" class="w-full rounded px-3 py-1.5 text-sm">
+                    </div>
+                    <div>
+                        <label class="block mb-1 text-sm">
+                            <div class="bilingue">
+                                <span class="pt">Capote / Binder</span>
+                            </div>
+                        </label>
+                        <input type="text" name="capote" class="w-full rounded px-3 py-1.5 text-sm">
+                    </div>
+                    <div>
+                        <label class="block mb-1 text-sm">
+                            <div class="bilingue">
+                                <span class="pt">Enchimento / Filler</span>
+                            </div>
+                        </label>
+                        <input type="text" name="enchimento" class="w-full rounded px-3 py-1.5 text-sm">
+                    </div>
+                    <div>
+                        <label class="block mb-1 text-sm">
+                            <div class="bilingue">
+                                <span class="pt">Tempo de Fumaça / Smoking Time</span>
+                            </div>
+                        </label>
+                        <input type="text" name="tempo" class="w-full rounded px-3 py-1.5 text-sm" placeholder="Ex: 45 - 60 min">
+                    </div>
+                </div>
+            </section>
+
+            <section class="bg-card rounded-lg shadow p-4">
+                <h3 class="text-base font-semibold text-tabacoEscuro mb-2 border-b border-sedaEscura pb-1">
+                    <div class="bilingue">
+                        <span class="pt">📏 Formato / Vitola</span>
+                        <span class="en">Shape / Vitola</span>
+                    </div>
+                </h3>
+                <div class="check-group">
+                    <label><input type="checkbox" name="formato" value="Corona"> Corona</label>
+                    <label><input type="checkbox" name="formato" value="Robusto"> Robusto</label>
+                    <label><input type="checkbox" name="formato" value="Torpedo"> Torpedo</label>
+                    <label><input type="checkbox" name="formato" value="Pirâmide"> Pirâmide</label>
+                    <label><input type="checkbox" name="formato" value="Perfecto"> Perfecto</label>
+                    <label><input type="checkbox" name="formato" value="Belicoso"> Belicoso</label>
+                    <label><input type="checkbox" name="formato" value="Presidente"> Presidente</label>
+                    <label><input type="checkbox" name="formato" value="Culebra"> Culebra</label>
+                    <label><input type="checkbox" name="formato" value="Toro / Gordo"> Toro / Gordo</label>
+                    <label><input type="checkbox" name="formato" value="Churchill"> Churchill</label>
+                    <label><input type="checkbox" name="formato" value="Lonsdale"> Lonsdale</label>
+                    <label><input type="checkbox" name="formato" value="Double Corona"> Double Corona</label>
+                    <label><input type="checkbox" name="formato" value="Gran Corona"> Gran Corona</label>
+                </div>
+
+                <h3 class="text-base font-semibold text-tabacoEscuro mt-4 mb-2 border-b border-sedaEscura pb-1">
+                    <div class="bilingue">
+                        <span class="pt">🎨 Cor da Capa / Wrapper Color</span>
+                        <span class="en">Wrapper Color</span>
+                    </div>
+                </h3>
+                <div class="check-group">
+                    <label><input type="checkbox" name="corCapa" value="Candela"> Candela</label>
+                    <label><input type="checkbox" name="corCapa" value="Claro"> Claro / Light</label>
+                    <label><input type="checkbox" name="corCapa" value="Colorado Claro"> Colorado Claro</label>
+                    <label><input type="checkbox" name="corCapa" value="Colorado"> Colorado / Medium</label>
+                    <label><input type="checkbox" name="corCapa" value="Colorado Maduro"> Colorado Maduro</label>
+                    <label><input type="checkbox" name="corCapa" value="Maduro"> Maduro / Dark</label>
+                    <label><input type="checkbox" name="corCapa" value="Oscuro"> Oscuro / Very Dark</label>
+                </div>
+            </section>
+
+            <section class="bg-card rounded-lg shadow p-4">
+                <h3 class="text-base font-semibold text-tabacoEscuro mb-3 border-b border-sedaEscura pb-1">
+                    <div class="bilingue">
+                        <span class="pt">⚙️ Características</span>
+                        <span class="en">Characteristics</span>
+                    </div>
+                </h3>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block mb-1 text-sm font-medium">Fortaleza / Strength</label>
+                        <div class="check-group">
+                            <label><input type="radio" name="fortaleza" value="Suave / Mild" required> Suave / Mild</label>
+                            <label><input type="radio" name="fortaleza" value="Suave-Média / Mild-Medium"> Suave-Média</label>
+                            <label><input type="radio" name="fortaleza" value="Média / Medium"> Média / Medium</label>
+                            <label><input type="radio" name="fortaleza" value="Média-Forte / Medium-Full"> Média-Forte</label>
+                            <label><input type="radio" name="fortaleza" value="Forte / Full"> Forte / Full</label>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block mb-1 text-sm font-medium">Queima / Burn</label>
+                        <div class="check-group">
+                            <label><input type="radio" name="queima" value="Regular / Even"> Regular</label>
+                            <label><input type="radio" name="queima" value="Canoagem / Canoeing"> Canoagem</label>
+                            <label><input type="radio" name="queima" value="Corredores / Runner"> Corredores</label>
+                            <label><input type="radio" name="queima" value="Buraco de Rato / Rat Hole"> Buraco de Rato</label>
+                            <label><input type="radio" name="queima" value="Túnel / Tunneling"> Túnel</label>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block mb-1 text-sm font-medium">Cinza / Ash</label>
+                        <div class="check-group">
+                            <label><input type="radio" name="cinza" value="Branca / White"> Branca</label>
+                            <label><input type="radio" name="cinza" value="Cinza / Grey"> Cinza</label>
+                            <label><input type="radio" name="cinza" value="Preta / Black"> Preta</label>
+                            <label><input type="radio" name="cinza" value="Mista / Mixed"> Mista Branca/Preta</label>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block mb-1 text-sm font-medium">Fluxo / Draw</label>
+                        <div class="check-group">
+                            <label><input type="radio" name="fluxo" value="Ruim / Poor"> Ruim</label>
+                            <label><input type="radio" name="fluxo" value="Médio / Medium"> Médio</label>
+                            <label><input type="radio" name="fluxo" value="Bom / Good"> Bom</label>
+                            <label><input type="radio" name="fluxo" value="Ótimo / Very Good"> Ótimo</label>
+                            <label><input type="radio" name="fluxo" value="Excelente / Perfect"> Excelente</label>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block mb-1 text-sm font-medium">Umidade / Humidity</label>
+                        <div class="check-group">
+                            <label><input type="radio" name="umidade" value="Ruim / Poor"> Ruim</label>
+                            <label><input type="radio" name="umidade" value="Média / Medium"> Média</label>
+                            <label><input type="radio" name="umidade" value="Boa / Good"> Boa</label>
+                            <label><input type="radio" name="umidade" value="Ótima / Very Good"> Ótima</label>
+                            <label><input type="radio" name="umidade" value="Excelente / Perfect"> Excelente</label>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="bg-card rounded-lg shadow p-4">
+                <h3 class="text-base font-semibold text-tabacoEscuro mb-3 border-b border-sedaEscura pb-1">
+                    <div class="bilingue">
+                        <span class="pt">🔧 Técnicas e Harmonização</span>
+                        <span class="en">Techniques & Pairing</span>
+                    </div>
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block mb-1 text-sm font-medium">Purging</label>
+                        <div class="check-group">
+                            <label><input type="radio" name="purging" value="Sim"> Sim</label>
+                            <label><input type="radio" name="purging" value="Não"> Não</label>
+                        </div>
+                        <input type="text" name="qtdPurging" class="w-20 rounded px-2 py-1 text-xs mt-1" placeholder="Qtd">
+                    </div>
+                    <div>
+                        <label class="block mb-1 text-sm font-medium">Retrohale</label>
+                        <div class="check-group">
+                            <label><input type="radio" name="retrohale" value="Sim"> Sim</label>
+                            <label><input type="radio" name="retrohale" value="Não"> Não</label>
+                        </div>
+                        <input type="text" name="qtdRetrohale" class="w-20 rounded px-2 py-1 text-xs mt-1" placeholder="Qtd">
+                    </div>
+                    <div>
+                        <label class="block mb-1 text-sm font-medium">Corte Utilizado / Cut</label>
+                        <div class="check-group">
+                            <label><input type="checkbox" name="corte" value="Straight Cut"> Straight Cut</label>
+                            <label><input type="checkbox" name="corte" value="V-Cut"> V-Cut</label>
+                            <label><input type="checkbox" name="corte" value="Punch Cut"> Punch Cut</label>
+                            <label><input type="checkbox" name="corte" value="Shaving Cut"> Shaving Cut</label>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block mb-1 text-sm font-medium">Harmonização / Pairing</label>
+                        <div class="check-group">
+                            <label><input type="radio" name="harmonizacaoFeita" value="Sim"> Sim</label>
+                            <label><input type="radio" name="harmonizacaoFeita" value="Não"> Não</label>
+                        </div>
+                        <input type="text" name="harmonizacaoCom" class="w-full rounded px-3 py-1.5 text-sm mt-1" placeholder="Com o que? / With what?">
+                    </div>
+                </div>
+            </section>
+
+            <section class="bg-card rounded-lg shadow p-4">
+                <h3 class="text-base font-semibold text-tabacoEscuro mb-3 border-b border-sedaEscura pb-1">
+                    <div class="bilingue">
+                        <span class="pt">👃 Aromas e Sabores</span>
+                        <span class="en">Aromas & Flavors</span>
+                    </div>
+                </h3>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <p class="text-xs font-medium text-tabacoEscuro mb-1">Terrosos / Earthy</p>
+                        <div class="check-group">
+                            <label><input type="checkbox" name="aromas" value="Terra / Earth"> Terra</label>
+                            <label><input type="checkbox" name="aromas" value="Umidade / Damp Soil"> Terra úmida</label>
+                        </div>
+
+                        <p class="text-xs font-medium text-tabacoEscuro mt-2 mb-1">Amadeirados / Woody</p>
+                        <div class="check-group">
+                            <label><input type="checkbox" name="aromas" value="Cedro / Cedar"> Cedro</label>
+                            <label><input type="checkbox" name="aromas" value="Carvalho / Oak"> Carvalho</label>
+                            <label><input type="checkbox" name="aromas" value="Madeira envelhecida / Aged Wood"> Madeira envelhecida</label>
+                        </div>
+
+                        <p class="text-xs font-medium text-tabacoEscuro mt-2 mb-1">Tostados / Roasted</p>
+                        <div class="check-group">
+                            <label><input type="checkbox" name="aromas" value="Café / Coffee"> Café</label>
+                            <label><input type="checkbox" name="aromas" value="Amêndoas / Almonds"> Amêndoas</label>
+                            <label><input type="checkbox" name="aromas" value="Avelã / Hazelnut"> Avelã</label>
+                            <label><input type="checkbox" name="aromas" value="Pão / Bread"> Pão torrado</label>
+                            <label><input type="checkbox" name="aromas" value="Cacau / Cocoa"> Cacau</label>
+                        </div>
+
+                        <p class="text-xs font-medium text-tabacoEscuro mt-2 mb-1">Animálicos / Animalic</p>
+                        <div class="check-group">
+                            <label><input type="checkbox" name="aromas" value="Couro / Leather"> Couro</label>
+                            <label><input type="checkbox" name="aromas" value="Almíscar / Musk"> Almíscar</label>
+                            <label><input type="checkbox" name="aromas" value="Feno / Hay"> Feno</label>
+                        </div>
+                    </div>
+
+                    <div>
+                        <p class="text-xs font-medium text-tabacoEscuro mb-1">Especiados / Spicy</p>
+                        <div class="check-group">
+                            <label><input type="checkbox" name="aromas" value="Pimenta / Pepper"> Pimenta</label>
+                            <label><input type="checkbox" name="aromas" value="Noz-moscada / Nutmeg"> Noz-moscada</label>
+                            <label><input type="checkbox" name="aromas" value="Cravo / Clove"> Cravo</label>
+                            <label><input type="checkbox" name="aromas" value="Gengibre / Ginger"> Gengibre</label>
+                            <label><input type="checkbox" name="aromas" value="Anis / Anise"> Anis</label>
+                        </div>
+
+                        <p class="text-xs font-medium text-tabacoEscuro mt-2 mb-1">Minerais / Mineral</p>
+                        <div class="check-group">
+                            <label><input type="checkbox" name="aromas" value="Sal / Salt"> Sal marinho</label>
+                            <label><input type="checkbox" name="aromas" value="Carvão / Charcoal"> Carvão</label>
+                            <label><input type="checkbox" name="aromas" value="Pedra / Stone"> Pedra molhada</label>
+                            <label><input type="checkbox" name="aromas" value="Cinza / Ash"> Cinza</label>
+                        </div>
+
+                        <p class="text-xs font-medium text-tabacoEscuro mt-2 mb-1">Defumados / Smoky</p>
+                        <div class="check-group">
+                            <label><input type="checkbox" name="aromas" value="Madeira queimada / Burnt Wood"> Madeira queimada</label>
+                            <label><input type="checkbox" name="aromas" value="Fumaça / Smoke"> Fumaça doce</label>
+                        </div>
+
+                        <p class="text-xs font-medium text-tabacoEscuro mt-2 mb-1">Herbais / Herbal</p>
+                        <div class="check-group">
+                            <label><input type="checkbox" name="aromas" value="Chá / Tea"> Chá</label>
+                            <label><input type="checkbox" name="aromas" value="Hortelã / Mint"> Hortelã</label>
+                            <label><input type="checkbox" name="aromas" value="Tabaco / Tobacco"> Tabaco doce</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-3">
+                    <label class="flex items-center gap-2 cursor-pointer font-medium text-tabacoEscuro">
+                        <input type="checkbox" id="checkOutros" onclick="abrirCampoOutros()">
+                        <span>Outros / Others</span>
+                    </label>
+                    <div id="campoOutros" class="campo-outros">
+                        <textarea id="textoOutros" rows="2" class="w-full rounded px-3 py-2 text-sm" placeholder="Ex: Whisky, Rum, Flores, Malte..."></textarea>
+                    </div>
+                </div>
+            </section>
+
+            <section class="bg-card rounded-lg shadow p-4">
+                <h3 class="text-base font-semibold text-tabacoEscuro mb-3 border-b border-sedaEscura pb-1">
+                    <div class="bilingue">
+                        <span class="pt">⭐ Avaliação por Terço</span>
+                        <span class="en">Rating per Third</span>
+                    </div>
+                </h3>
+                <div class="grid grid-cols-3 gap-3">
+                    <div>
+                        <label class="block mb-1 text-sm font-medium">1º Terço / First</label>
+                        <input type="number" name="nota1" min="0" max="10" step="0.1" class="w-full rounded px-3 py-1.5 text-sm" required>
+                    </div>
+                    <div>
+                        <label class="block mb-1 text-sm font-medium">2º Terço / Second</label>
+                        <input type="number" name="nota2" min="0" max="10" step="0.1" class="w-full rounded px-3 py-1.5 text-sm" required>
+                    </div>
+                    <div>
+                        <label class="block mb-1 text-sm font-medium">3º Terço / Last</label>
+                        <input type="number" name="nota3" min="0" max="10" step="0.1" class="w-full rounded px-3 py-1.5 text-sm" required>
+                    </div>
+                </div>
+                <div class="mt-4 p-3 bg-sedaMedia bg-opacity-70 rounded border border-sedaEscura">
+                    <label class="block mb-1 text-sm font-medium text-tabacoEscuro">
+                        <div class="bilingue">
+                            <span class="pt">🏆 Nota Final / Final Score</span>
+                        </div>
+                    </label>
+                    <input type="text" name="notaFinal" id="notaFinal" class="w-full rounded px-3 py-2 font-bold text-tabacoEscuro" readonly>
+                </div>
+                <div class="mt-3">
+                    <label class="block mb-1 text-sm font-medium">Observações / Notes</label>
+                    <textarea name="observacoes" rows="2" class="w-full rounded px-3 py-2 text-sm" placeholder="Comentários adicionais..."></textarea>
+                </div>
+            </section>
+
+            <div class="flex gap-4 justify-center mt-6">
+                <button type="submit" id="btnSalvar" class="bg-dourado hover:bg-amber-700 text-white px-8 py-2 rounded text-base font-medium shadow transition-colors">
+                    <div class="bilingue">
+                        <span class="pt">💾 Salvar Avaliação</span>
+                        <span class="en">Save Review</span>
+                    </div>
+                </button>
+                <button type="reset" class="bg-tabacoClaro hover:bg-tabaco text-white px-8 py-2 rounded text-base font-medium shadow transition-colors">
+                    <div class="bilingue">
+                        <span class="pt">🔄 Limpar Tudo</span>
+                        <span class="en">Clear Form</span>
+                    </div>
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        function abrirCampoOutros() {
+            const campo = document.getElementById('campoOutros');
+            const marcado = document.getElementById('checkOutros').checked;
+            if (marcado) {
+                campo.classList.add('aberto');
+            } else {
+                campo.classList.remove('aberto');
+                document.getElementById('textoOutros').value = "";
+            }
+        }
+
+        const nota1 = document.querySelector('input[name="nota1"]');
+        const nota2 = document.querySelector('input[name="nota2"]');
+        const nota3 = document.querySelector('input[name="nota3"]');
+        const notaFinal = document.getElementById('notaFinal');
+
+        function calcularFinal() {
+            const n1 = parseFloat(nota1.value) || 0;
+            const n2 = parseFloat(nota2.value) || 0;
+            const n3 = parseFloat(nota3.value) || 0;
+            const media = ((n1 + n2 + n3) / 3).toFixed(1);
+            notaFinal.value = media;
+        }
+
+        nota1.addEventListener('input', calcularFinal);
+        nota2.addEventListener('input', calcularFinal);
+        nota3.addEventListener('input', calcularFinal);
+
+        // ✅ SALVA DIRETO NO localStorage (compatível com Painel)
+        document.getElementById('formAvaliacao').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btnSalvar');
+            btn.innerHTML = '<span class="pt">⏳ Salvando...</span><span class="en">Saving...</span>';
+            btn.disabled = true;
+
+            try {
+                const listaAromas = Array.from(this.aromas)
+                    .filter(c => c.checked)
+                    .map(c => c.value);
+
+                const outros = document.getElementById('textoOutros').value.trim();
+                if (outros) listaAromas.push(`Outros: ${outros}`);
+
+                const formatos = Array.from(this.formato).filter(c => c.checked).map(c => c.value).join(", ");
+                const cores = Array.from(this.corCapa).filter(c => c.checked).map(c => c.value).join(", ");
+                const cortes = Array.from(this.corte).filter(c => c.checked).map(c => c.value).join(", ");
+
+                const dados = {
+                    id: Date.now(),
+                    avaliador: this.avaliador.value,
+                    data: new Date(this.data.value).toLocaleDateString('pt-BR'),
+                    nome: this.nome.value,
+                    marca: this.marca.value,
+                    origem: this.origem.value,
+                    valor: this.valor.value,
+                    tempo: this.tempo.value,
+                    capa: this.capa.value,
+                    capote: this.capote.value,
+                    enchimento: this.enchimento.value,
+                    formato: formatos,
+                    corCapa: cores,
+                    fortaleza: this.fortaleza.value,
+                    queima: this.queima.value,
+                    cinza: this.cinza.value,
+                    fluxo: this.fluxo.value,
+                    umidade: this.umidade.value,
+                    purging: `${this.purging.value} (${this.qtdPurging.value || 0}x)`,
+                    retrohale: `${this.retrohale.value} (${this.qtdRetrohale.value || 0}x)`,
+                    corte: cortes,
+                    harmonizacao: `${this.harmonizacaoFeita.value} - ${this.harmonizacaoCom.value || "-"}`,
+                    aromas: listaAromas,
+                    observacoes: this.observacoes.value,
+                    nota1: this.nota1.value,
+                    nota2: this.nota2.value,
+                    nota3: this.nota3.value,
+                    notaFinal: this.notaFinal.value
+                };
+
+                // Salva no localStorage
+                const avaliacoes = JSON.parse(localStorage.getItem("avaliacoes")) || [];
+                avaliacoes.unshift(dados);
+                localStorage.setItem("avaliacoes", JSON.stringify(avaliacoes));
+                
+                alert("✅ Avaliação salva! Já aparece no Painel.");
+                this.reset();
+                notaFinal.value = "";
+                abrirCampoOutros();
+            } catch (erro) {
+                console.error("Erro ao salvar:", erro);
+                alert("❌ Erro: " + erro.message);
+            } finally {
+                btn.innerHTML = '<div class="bilingue"><span class="pt">💾 Salvar Avaliação</span><span class="en">Save Review</span></div>';
+                btn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
